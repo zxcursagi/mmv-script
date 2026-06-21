@@ -1,0 +1,66 @@
+-- Загрузка библиотеки Rayfield
+local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/UI-Lib/Rayfield/main/main.lua'))()
+
+-- Основные настройки
+local Window = Rayfield:CreateWindow({
+   Name = "MMV Helper Hub | Pro Edition",
+   LoadingTitle = "Инициализация...",
+   LoadingSubtitle = "by Collaboration AI",
+   Theme = "Default",
+})
+
+local MainTab = Window:CreateTab("Основные", nil)
+local Config = {
+    JumpEnabled = false,
+    JumpPower = 100,
+    -- Добавляем нужные вам типы бомб
+    ValidBombs = {"bomb", "golden", "tnt", "explosive"} 
+}
+
+-- Логика прыжка
+local function performJump()
+    local player = game.Players.LocalPlayer
+    local char = player.Character
+    if not char then return end
+    
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        hrp.Velocity = hrp.Velocity + Vector3.new(0, Config.JumpPower, 0)
+    end
+end
+
+-- Основной детектор
+game.Players.LocalPlayer.CharacterAdded:Connect(function(char)
+    char.ChildAdded:Connect(function(child)
+        if child:IsA("Tool") then
+            child.Activated:Connect(function()
+                if Config.JumpEnabled then
+                    local itemName = string.lower(child.Name)
+                    for _, name in ipairs(Config.ValidBombs) do
+                        if string.find(itemName, name) then
+                            performJump()
+                            break
+                        end
+                    end
+                end
+            end)
+        end
+    end)
+end)
+
+-- Создание интерфейса
+MainTab:CreateToggle({
+   Name = "Фейк прыжок (Бомба)",
+   CurrentValue = false,
+   Callback = function(Value) Config.JumpEnabled = Value end,
+})
+
+MainTab:CreateSlider({
+   Name = "Сила прыжка",
+   Range = {0, 200},
+   Increment = 10,
+   CurrentValue = 100,
+   Callback = function(Value) Config.JumpPower = Value end,
+})
+
+Rayfield:Notify({Title = "Hub Загружен", Content = "Удачной игры!", Duration = 5})
