@@ -1,0 +1,45 @@
+local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/UI-Lib/Rayfield/main/main.lua'))()
+
+local Window = Rayfield:CreateWindow({Name = "MMV Debug Hub", LoadingTitle = "Отладка...", Theme = "Default"})
+local MainTab = Window:CreateTab("Дебаг", nil)
+
+local Config = {
+    Enabled = false,
+    -- Добавим все возможные варианты
+    ValidBombs = {"bomb", "golden", "tnt", "explosive", "gold"} 
+}
+
+-- Функция с выводом имени в консоль (F9)
+local function onActivated(tool)
+    if not Config.Enabled then return end
+    
+    local name = string.lower(tool.Name)
+    print("DEBUG: Активирован предмет: " .. tool.Name) -- ЭТО ПОЯВИТСЯ В F9
+    
+    for _, v in pairs(Config.ValidBombs) do
+        if string.find(name, v) then
+            local hrp = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                hrp.Velocity = hrp.Velocity + Vector3.new(0, 80, 0)
+            end
+            break
+        end
+    end
+end
+
+-- Улучшенная система детекции
+game.Players.LocalPlayer.CharacterAdded:Connect(function(char)
+    char.ChildAdded:Connect(function(child)
+        if child:IsA("Tool") then
+            child.Activated:Connect(function() onActivated(child) end)
+        end
+    end)
+end)
+
+MainTab:CreateToggle({
+   Name = "Активировать прыжок",
+   CurrentValue = false,
+   Callback = function(Value) Config.Enabled = Value end,
+})
+
+Rayfield:Notify({Title = "Загружено", Content = "Нажмите F9, чтобы увидеть названия предметов", Duration = 5})
