@@ -1,0 +1,68 @@
+-- Загрузка интерфейса
+local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/UI-Lib/Rayfield/main/main.lua'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "MMV Advanced Hub",
+   LoadingTitle = "Загрузка...",
+   LoadingSubtitle = "by Collaboration AI",
+   Theme = "Default"
+})
+
+local MainTab = Window:CreateTab("Функции", nil)
+local Config = {
+    JumpEnabled = false,
+    JumpPower = 75,
+    DetectedNames = {"bomb", "golden", "tnt", "explosive"}
+}
+
+-- Функция импульса
+local function applyJump()
+    local hrp = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if hrp then
+        hrp.AssemblyLinearVelocity = Vector3.new(hrp.AssemblyLinearVelocity.X, Config.JumpPower, hrp.AssemblyLinearVelocity.Z)
+    end
+end
+
+-- СЛУШАТЕЛЬ ИНСТРУМЕНТОВ (Работает даже если бросок через RemoteEvent)
+game.Players.LocalPlayer.Character.ChildAdded:Connect(function(child)
+    if child:IsA("Tool") then
+        child.Activated:Connect(function()
+            if not Config.JumpEnabled then return end
+            
+            local name = string.lower(child.Name)
+            for _, v in pairs(Config.DetectedNames) do
+                if string.find(name, v) then
+                    applyJump()
+                    break
+                end
+            end
+        end)
+    end
+end)
+
+-- Создание UI
+MainTab:CreateToggle({
+   Name = "Фейк-прыжок с бомбой",
+   CurrentValue = false,
+   Callback = function(Value) Config.JumpEnabled = Value end,
+})
+
+MainTab:CreateSlider({
+   Name = "Сила импульса",
+   Range = {0, 150},
+   Increment = 5,
+   CurrentValue = 75,
+   Callback = function(Value) Config.JumpPower = Value end,
+})
+
+-- Дополнительная функция: Fullbright (чтобы видеть в темноте)
+MainTab:CreateButton({
+   Name = "Включить освещение (Fullbright)",
+   Callback = function()
+       game:GetService("Lighting").Brightness = 2
+       game:GetService("Lighting").ClockTime = 14
+       game:GetService("Lighting").FogEnd = 100000
+   end,
+})
+
+Rayfield:Notify({Title = "Загружено", Content = "Скрипт готов к работе!", Duration = 5})
